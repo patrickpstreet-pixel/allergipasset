@@ -247,10 +247,26 @@
               <div class="share-panel-info">
                 <p class="share-panel-title">Del allergipas</p>
                 <p class="share-panel-hint">Tryk på QR-koden for at forstørre den, eller kopier linket</p>
-                <button id="btn-copy-link" class="btn btn--primary btn--sm">
-                  <span aria-hidden="true">📎</span> Kopiér link
-                </button>
+                <div class="share-panel-actions">
+                  <button type="button" id="btn-copy-link" class="btn btn--primary btn--sm">
+                    <span aria-hidden="true">📎</span> Kopiér link
+                  </button>
+                  <button type="button" id="btn-qr-download" class="btn btn--secondary btn--sm">
+                    <span aria-hidden="true">⬇️</span> Hent QR (PNG)
+                  </button>
+                  <button type="button" id="btn-qr-print" class="btn btn--secondary btn--sm">
+                    <span aria-hidden="true">🖨️</span> Print QR
+                  </button>
+                </div>
               </div>
+            </div>
+
+            <!-- Kun til "Print QR": skjult på skærm, vises alene ved print -->
+            <div class="qr-print-sheet" id="qr-print-sheet" aria-hidden="true">
+              <p class="qr-print-title" id="qr-print-title">Allergipas</p>
+              <img id="qr-print-img" class="qr-print-img" src="" alt="">
+              <p class="qr-print-hint">Scan QR-koden med mobilkameraet for at se allergipasset</p>
+              <p class="qr-print-brand">Allergipasset</p>
             </div>
 
             <!-- Toast -->

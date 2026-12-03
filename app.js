@@ -634,6 +634,139 @@ function copyShareLink() {
 }
 
 /* -------------------------------------------------------
+   QR: DOWNLOAD SOM PNG & PRINT
+   ------------------------------------------------------- */
+
+function currentShareUrl() {
+  const imgEl = document.getElementById('qr-img');
+  return imgEl?.dataset.shareUrl || buildShareUrl(profiles[activeProfileId]?.data || emptyData());
+}
+
+function qrFileName() {
+  const name = (profiles[activeProfileId]?.data?.childName || '').trim();
+  const slug = name.toLowerCase()
+    .replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return `allergipas-qr${slug ? '-' + slug : ''}.png`;
+}
+
+// Tegner et printvenligt QR-kort: titel + stor QR + hjælpetekst
+async function buildQrCanvas(url) {
+  const qrSize = 720, pad = 60, top = 130, bottom = 120;
+  const qrCanvas = document.createElement('canvas');
+  await QRCode.toCanvas(qrCanvas, url, {
+    width: qrSize,
+    margin: 2,
+    color: { dark: '#1A2B4A', light: '#FFFFFF' },
+    errorCorrectionLevel: 'M'
+  });
+
+  const canvas = document.createElement('canvas');
+  canvas.width  = qrSize + pad * 2;
+  canvas.height = qrSize + top + bottom;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const name  = (profiles[activeProfileId]?.data?.childName || '').trim();
+  const title = name ? `Allergipas – ${name}` : 'Allergipas';
+  ctx.fillStyle = '#1A2B4A';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let fontPx = 52;
+  ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  while (ctx.measureText(title).width > canvas.width - pad * 2 && fontPx > 24) {
+    fontPx -= 2;
+    ctx.font = `700 ${fontPx}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  }
+  ctx.fillText(title, canvas.width / 2, top / 2 + 10);
+
+  ctx.drawImage(qrCanvas, pad, top);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  ctx.fillText('Scan med mobilkameraet for at se allergipasset', canvas.width / 2, top + qrSize + bottom / 2 - 5);
+  return canvas;
+}
+
+function qrLibraryReady() {
+  if (typeof QRCode !== 'undefined') return true;
+  showToast('⚠️ QR-koden er ikke klar endnu – prøv igen om lidt', '#B45309');
+  return false;
+}
+
+async function downloadQR() {
+  if (!qrLibraryReady()) return;
+  const url = currentShareUrl();
+  if (!url) { showToast('⚠️ Intet link at lave QR-kode af', '#B45309'); return; }
+
+  try {
+    const canvas = await buildQrCanvas(url);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    if (!blob) throw new Error('toBlob gav intet billede');
+    const fileName = qrFileName();
+
+    // Telefon/tablet: brug delemenuen, så billedet kan gemmes i Fotos/Filer
+    const file = (typeof File === 'function') ? new File([blob], fileName, { type: 'image/png' }) : null;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    if (isTouch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Allergipas QR-kode' });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return; // brugeren lukkede delemenuen
+        // ellers: fald tilbage til almindelig download
+      }
+    }
+
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
+    showToast('⬇️ QR-kode gemt som billede', '#2C4A7C');
+  } catch (err) {
+    console.warn('QR download fejlede:', err);
+    showToast('⚠️ Kunne ikke gemme QR-koden', '#B45309');
+  }
+}
+
+async function printQR() {
+  if (!qrLibraryReady()) return;
+  const url = currentShareUrl();
+  if (!url) { showToast('⚠️ Intet link at lave QR-kode af', '#B45309'); return; }
+
+  const img   = document.getElementById('qr-print-img');
+  const title = document.getElementById('qr-print-title');
+  if (!img || !title) return;
+
+  try {
+    img.src = await QRCode.toDataURL(url, {
+      width: 800,
+      margin: 2,
+      color: { dark: '#000000', light: '#FFFFFF' },
+      errorCorrectionLevel: 'M'
+    });
+    if (!img.complete) await new Promise(res => { img.onload = res; img.onerror = res; });
+    const name = (profiles[activeProfileId]?.data?.childName || '').trim();
+    title.textContent = name ? `Allergipas – ${name}` : 'Allergipas';
+
+    document.body.classList.add('print-qr-only');
+    window.print();
+  } catch (err) {
+    console.warn('QR print fejlede:', err);
+    showToast('⚠️ Kunne ikke printe QR-koden', '#B45309');
+    document.body.classList.remove('print-qr-only');
+  }
+}
+
+// Ryd "kun QR"-tilstand når printdialogen lukkes, så næste print er hele passet
+window.addEventListener('afterprint', () => document.body.classList.remove('print-qr-only'));
+
+/* -------------------------------------------------------
    KOPIÉR DELINGSTEKST
    ------------------------------------------------------- */
 
@@ -806,7 +939,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 8. Knapper – formular
   document.getElementById('btn-save')?.addEventListener('click',  saveData);
   document.getElementById('btn-copy')?.addEventListener('click',  copyShareText);
-  document.getElementById('btn-print')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-print')?.addEventListener('click', () => {
+    document.body.classList.remove('print-qr-only');
+    window.print();
+  });
   document.getElementById('btn-clear')?.addEventListener('click', clearForm);
 
   // 9. Knapper – header
@@ -815,6 +951,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 10. Del-link
   document.getElementById('btn-copy-link')?.addEventListener('click', copyShareLink);
+  document.getElementById('btn-qr-download')?.addEventListener('click', downloadQR);
+  document.getElementById('btn-qr-print')?.addEventListener('click', printQR);
 
   // 11. Tryk på QR-koden for at forstørre
   document.getElementById('btn-qr-enlarge')?.addEventListener('click', openQrOverlay);
@@ -833,7 +971,7 @@ window.addEventListener('load', () => {
    TODO – fremtidige features:
 
    [ ] Firebase Firestore: kortere del-URL + cloud sync
-   [ ] QR-download som billede (canvas.toBlob)
+   [x] QR-download som billede (canvas.toBlob) + Print QR
    [ ] PDF-eksport (html2pdf.js)
    [ ] Rejsemode: oversæt til EN / DE / ES
    [ ] Madpakke-safe liste (egne mærker/produkter)
