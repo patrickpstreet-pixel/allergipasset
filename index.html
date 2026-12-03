@@ -273,10 +273,8 @@
     </div>
   </footer>
 
-  <!-- QR-kode bibliotek – primær + fallback CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"
-          onerror="var s=document.createElement('script');s.src='https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js';document.head.appendChild(s)">
-  </script>
+  <!-- QR-kode bibliotek (qrcode 1.4.4, MIT) – lokalt bundlet, virker offline -->
+  <script src="vendor/qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

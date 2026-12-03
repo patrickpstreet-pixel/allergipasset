@@ -575,8 +575,8 @@ async function updateQR() {
 
   try {
     const dataUrl = await QRCode.toDataURL(url || 'https://allergipasset.dk', {
-      width: 200,
-      margin: 1,
+      width: 512, // høj opløsning, så tætte koder (lange links) forbliver skarpe
+      margin: 2,  // quiet zone hjælper telefonkameraer
       color: { dark: '#1A2B4A', light: '#FFFFFF' },
       errorCorrectionLevel: 'L' // lavest = mindste QR = bedst scanbar ved 100px
     });
