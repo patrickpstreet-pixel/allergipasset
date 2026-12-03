@@ -590,6 +590,26 @@ async function updateQR() {
   }
 }
 
+function openQrOverlay() {
+  const small   = document.getElementById('qr-img');
+  const overlay = document.getElementById('qr-overlay');
+  const large   = document.getElementById('qr-img-large');
+  if (!small?.src || !small.src.startsWith('data:') || !overlay || !large) {
+    showToast('⚠️ QR-koden er ikke klar endnu – brug kopiér link', '#B45309');
+    return;
+  }
+  large.src = small.src;
+  overlay.hidden = false;
+  document.getElementById('btn-qr-close')?.focus();
+}
+
+function closeQrOverlay() {
+  const overlay = document.getElementById('qr-overlay');
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  document.getElementById('btn-qr-enlarge')?.focus();
+}
+
 function copyShareLink() {
   const imgEl = document.getElementById('qr-img');
   const url   = imgEl?.dataset.shareUrl || buildShareUrl(profiles[activeProfileId]?.data || {});
@@ -795,6 +815,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 10. Del-link
   document.getElementById('btn-copy-link')?.addEventListener('click', copyShareLink);
+
+  // 11. Tryk på QR-koden for at forstørre
+  document.getElementById('btn-qr-enlarge')?.addEventListener('click', openQrOverlay);
+  document.getElementById('qr-overlay')?.addEventListener('click', closeQrOverlay);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrOverlay(); });
 
 });
 
