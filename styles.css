@@ -755,6 +755,49 @@ textarea {
   padding: 8px;
   border: 1.5px dashed var(--border-mid);
 }
+.share-panel-qr {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+}
+.share-panel-qr:focus-visible { outline: 3px solid var(--navy-light); outline-offset: 2px; }
+
+/* Stor QR-visning */
+.qr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.75);
+  cursor: zoom-out;
+}
+.qr-overlay[hidden] { display: none; }
+.qr-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(92vw, 92vh, 520px);
+  padding: 16px;
+  background: #FFFFFF;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+.qr-img-large {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  image-rendering: pixelated;
+}
+.qr-overlay-hint { font-size: 0.875rem; color: var(--text-sec); margin: 0; }
+
 .share-panel-info { flex: 1; min-width: 0; }
 .share-panel-title { font-weight: 700; font-size: 0.9375rem; color: var(--text); margin-bottom: 3px; }
 .share-panel-hint  { font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 10px; }

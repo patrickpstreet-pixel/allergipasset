@@ -575,8 +575,8 @@ async function updateQR() {
 
   try {
     const dataUrl = await QRCode.toDataURL(url || 'https://allergipasset.dk', {
-      width: 200,
-      margin: 1,
+      width: 512, // høj opløsning, så tætte koder (lange links) forbliver skarpe
+      margin: 2,  // quiet zone hjælper telefonkameraer
       color: { dark: '#1A2B4A', light: '#FFFFFF' },
       errorCorrectionLevel: 'L' // lavest = mindste QR = bedst scanbar ved 100px
     });
@@ -588,6 +588,26 @@ async function updateQR() {
     imgEl.alt = 'Brug kopiér link';
     imgEl.classList.add('qr-loading');
   }
+}
+
+function openQrOverlay() {
+  const small   = document.getElementById('qr-img');
+  const overlay = document.getElementById('qr-overlay');
+  const large   = document.getElementById('qr-img-large');
+  if (!small?.src || !small.src.startsWith('data:') || !overlay || !large) {
+    showToast('⚠️ QR-koden er ikke klar endnu – brug kopiér link', '#B45309');
+    return;
+  }
+  large.src = small.src;
+  overlay.hidden = false;
+  document.getElementById('btn-qr-close')?.focus();
+}
+
+function closeQrOverlay() {
+  const overlay = document.getElementById('qr-overlay');
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+  document.getElementById('btn-qr-enlarge')?.focus();
 }
 
 function copyShareLink() {
@@ -795,6 +815,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 10. Del-link
   document.getElementById('btn-copy-link')?.addEventListener('click', copyShareLink);
+
+  // 11. Tryk på QR-koden for at forstørre
+  document.getElementById('btn-qr-enlarge')?.addEventListener('click', openQrOverlay);
+  document.getElementById('qr-overlay')?.addEventListener('click', closeQrOverlay);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeQrOverlay(); });
 
 });
 
