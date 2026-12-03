@@ -132,7 +132,8 @@ body {
   height: 100%;
 }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-text { min-width: 0; }
 .brand-icon { font-size: 24px; line-height: 1; flex-shrink: 0; }
 .brand-name {
   display: block;
@@ -141,6 +142,9 @@ body {
   color: #fff;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .brand-tagline {
   display: none;
@@ -150,6 +154,10 @@ body {
 @media (min-width: 480px) { .brand-tagline { display: block; } }
 
 .header-btns { display: flex; gap: 8px; flex-shrink: 0; }
+@media (max-width: 360px) {
+  .header-btns { gap: 6px; }
+  .header-btns .btn { padding: 8px 12px; }
+}
 
 /* =======================================================
    PROFILE BAR
@@ -309,12 +317,12 @@ body {
 
 .app-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 @media (min-width: 940px) {
-  .app-grid { grid-template-columns: 1fr 1fr; }
+  .app-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 .col-heading {
@@ -359,10 +367,10 @@ body {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 120px;
+  grid-template-columns: minmax(0, 1fr) 120px;
   gap: 12px;
 }
-@media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .field-row { grid-template-columns: minmax(0, 1fr); } }
 
 label {
   display: block;
@@ -434,25 +442,25 @@ textarea {
 /* --- Contacts --- */
 .contact-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   padding-bottom: 14px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
 .contact-pair--last { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
-@media (max-width: 480px) { .contact-pair { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .contact-pair { grid-template-columns: minmax(0, 1fr); } }
 
 /* --- Action grid --- */
 .action-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   margin-top: 6px;
 }
-.action-grid .btn { padding: 13px 14px; font-size: 0.875rem; border-radius: var(--r-md); width: 100%; }
+.action-grid .btn { padding: 13px 14px; font-size: 0.875rem; border-radius: var(--r-md); width: 100%; white-space: normal; text-align: center; line-height: 1.25; }
 @media (min-width: 600px) { .action-grid .btn { font-size: 0.9375rem; } }
-@media (max-width: 380px) { .action-grid { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { .action-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* =======================================================
    PREVIEW COLUMN
@@ -661,7 +669,7 @@ textarea {
 /* Contact cards */
 .prev-contact-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   margin-top: 7px;
 }
