@@ -750,6 +750,19 @@ textarea {
 .share-panel-info { flex: 1; min-width: 0; }
 .share-panel-title { font-weight: 700; font-size: 0.9375rem; color: var(--text); margin-bottom: 3px; }
 .share-panel-hint  { font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 10px; }
+.share-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-panel-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+
+/* Smal skærm: QR over knapperne, knapper i fuld bredde */
+@media (max-width: 480px) {
+  .share-panel { flex-direction: column; align-items: stretch; text-align: center; padding: 16px; }
+  .share-panel .qr-img { width: 160px; height: 160px; margin: 0 auto; }
+  .share-panel-actions { flex-direction: column; }
+  .share-panel-actions .btn { width: 100%; min-height: 44px; }
+}
+
+/* "Print QR"-ark: skjult på skærmen */
+.qr-print-sheet { display: none; }
 
 /* =======================================================
    TOAST
@@ -887,6 +900,28 @@ body.view-mode .preview-sticky-wrap {
     font-size: 6.5pt;
     padding: 8pt 14pt;
   }
+  /* --- Kun QR (knappen "Print QR") --- */
+  body.print-qr-only .site-main > .container > *:not(.app-grid),
+  body.print-qr-only .site-header,
+  body.print-qr-only .view-banner,
+  body.print-qr-only .passport,
+  body.print-qr-only .preview-col-header {
+    display: none !important;
+  }
+  body.print-qr-only .qr-print-sheet {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 30mm;
+    page-break-inside: avoid;
+    color: #000;
+  }
+  .qr-print-title { font-size: 22pt; font-weight: 700; margin: 0 0 8mm; }
+  .qr-print-img   { width: 90mm; height: 90mm; image-rendering: pixelated; }
+  .qr-print-hint  { font-size: 12pt; margin: 8mm 0 2mm; }
+  .qr-print-brand { font-size: 9pt; opacity: 0.6; margin: 0; }
+
   .passport-disclaimer::after {
     content: '  Udskrevet: ' attr(data-print-date);
     opacity: 0.55;
